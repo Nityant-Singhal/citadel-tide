@@ -154,7 +154,7 @@ export class CitadelApp {
       }
     }
     if (this.sim.enemies.length > 0) {
-      const lead = this.sim.enemies.reduce((a, b) => (b.dist > a.dist ? b : a), this.sim.enemies[0]);
+      const lead = this.sim.enemies.reduce((a, b) => (b.distance > a.distance ? b : a), this.sim.enemies[0]);
       if (this.sim.spellCooldowns.meteor <= 0) this.sim.castSpell('meteor', lead.x, lead.y, lead.z);
       if (this.sim.enemies.length >= 4 && this.sim.spellCooldowns.aegis <= 0) this.sim.castSpell('aegis');
     }
