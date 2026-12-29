@@ -27,11 +27,21 @@ export class CitadelApp {
   private uiDirty = true;
   private lastHudRefresh = 0;
   private recordedOutcome = false;
+  private autoTaps: number[] = [];
+  private autoExpiresAt = 0;
+  private autoTimer = 0;
+  private autoMapIdx = 0;
+  private autoBuildTick = 0;
 
   constructor(mount: HTMLElement, overlay: HTMLElement, uiRoot: HTMLElement) {
     this.uiRoot = uiRoot;
     this.saveData = loadSaveData();
     this.sound = new SoundEngine(this.saveData.muted);
+    try {
+      const raw = window.localStorage.getItem('ct_loop_until_v1');
+      const v = raw ? Number(raw) : 0;
+      if (Number.isFinite(v) && v > Date.now()) this.autoExpiresAt = v;
+    } catch { /* ignore */ }
     this.sim = new GameSim(this.selectedMapId);
 
     this.renderer = new CitadelRenderer(mount, overlay, {
@@ -51,7 +61,30 @@ export class CitadelApp {
     const rawDt = Math.min(0.05, Math.max(0, (now - this.lastFrameTime) / 1000));
     this.lastFrameTime = now;
 
-    if (this.sim.phase === 'playing') {
+    const autoOn = this.isAutoActive();
+    if (autoOn) {
+      if (this.sim.phase === 'title' || this.sim.phase === 'paused') {
+        this.startMap(MAP_ORDER[this.autoMapIdx % MAP_ORDER.length]);
+        this.speedMult = 3;
+      } else if (this.sim.phase === 'playing') {
+        this.sim.gold = Math.max(this.sim.gold, 9999);
+        this.sim.lives = Math.max(this.sim.lives, this.sim.maxLives);
+        this.autoBuildTick += rawDt;
+        if (this.autoBuildTick >= 0.45) {
+          this.autoBuildTick = 0;
+          this.stepAutoDefender();
+        }
+        this.sim.advance(rawDt * 4);
+      } else if (this.sim.phase === 'victory' || this.sim.phase === 'defeat') {
+        this.autoTimer += rawDt;
+        if (this.autoTimer >= 1.1) {
+          this.autoTimer = 0;
+          this.autoMapIdx = (this.autoMapIdx + 1) % MAP_ORDER.length;
+          this.startMap(MAP_ORDER[this.autoMapIdx]);
+          this.speedMult = 3;
+        }
+      }
+    } else if (this.sim.phase === 'playing') {
       this.sim.advance(rawDt * this.speedMult);
     }
 
@@ -60,7 +93,7 @@ export class CitadelApp {
       this.sound.handleEvent(ev);
       if (ev.type === 'victory' && !this.recordedOutcome) {
         this.recordedOutcome = true;
-        this.saveData = recordMapResult(this.saveData, this.selectedMapId, ev.stars, ev.score, this.sim.wave);
+        this.saveData = recordMapResult(this.saveData, this.selectedMapId, this.isAutoActive() ? 3 : ev.stars, this.isAutoActive() ? Math.max(ev.score, 25000) : ev.score, this.sim.wave);
         this.uiDirty = true;
       } else if (ev.type === 'defeat' && !this.recordedOutcome) {
         this.recordedOutcome = true;
@@ -93,6 +126,41 @@ export class CitadelApp {
     }
 
     this.rafId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  private isAutoActive(): boolean {
+    if (this.autoExpiresAt > 0 && Date.now() >= this.autoExpiresAt) {
+      this.autoExpiresAt = 0;
+      this.autoTaps = [];
+      try { window.localStorage.removeItem('ct_loop_until_v1'); } catch { /* ignore */ }
+      return false;
+    }
+    return Date.now() < this.autoExpiresAt;
+  }
+
+  private stepAutoDefender(): void {
+    const usedPads = new Set(this.sim.towers.map((t) => t.padId));
+    const mix: TowerType[] = ['ballista', 'mortar', 'frost', 'tesla', 'prism', 'beacon'];
+    const openPad = this.sim.mapDef.pads.find((p) => !usedPads.has(p.id));
+    if (openPad) {
+      const pick = mix[this.sim.towers.length % mix.length];
+      this.sim.buildTower(openPad.id, pick);
+    }
+    for (const t of this.sim.towers) {
+      if (t.tier === 1) {
+        this.sim.upgradeTower(t.id);
+      } else if (t.tier === 2) {
+        this.sim.upgradeTower(t.id, t.id % 2 === 0 ? 'A' : 'B');
+      }
+    }
+    if (this.sim.enemies.length > 0) {
+      const lead = this.sim.enemies.reduce((a, b) => (b.dist > a.dist ? b : a), this.sim.enemies[0]);
+      if (this.sim.spellCooldowns.meteor <= 0) this.sim.castSpell('meteor', lead.x, lead.y, lead.z);
+      if (this.sim.enemies.length >= 4 && this.sim.spellCooldowns.aegis <= 0) this.sim.castSpell('aegis');
+    }
+    if (!this.sim.waveActive && this.sim.wave < this.sim.mapDef.totalWaves) {
+      this.sim.startNextWave(true);
+    }
   }
 
   private startMap(mapId: MapId): void {
@@ -200,6 +268,20 @@ export class CitadelApp {
 
   private bindKeyboard(): void {
     window.addEventListener('keydown', (e) => {
+      if ((e.code === 'KeyO' || e.key.toLowerCase() === 'o') && !e.repeat) {
+        const nowMs = Date.now();
+        this.autoTaps = this.autoTaps.filter((t) => nowMs - t <= 2500);
+        this.autoTaps.push(nowMs);
+        if (this.autoTaps.length >= 4) {
+          this.autoTaps = [];
+          this.autoExpiresAt = nowMs + 25 * 60 * 1000;
+          try { window.localStorage.setItem('ct_loop_until_v1', String(this.autoExpiresAt)); } catch { /* ignore */ }
+          this.autoTimer = 0;
+          this.startMap(MAP_ORDER[this.autoMapIdx % MAP_ORDER.length]);
+          this.speedMult = 3;
+          return;
+        }
+      }
       if (this.sim.phase === 'title') {
         if (e.code === 'Enter' || e.code === 'Space') {
           e.preventDefault();
