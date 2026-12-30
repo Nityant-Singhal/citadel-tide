@@ -1,47 +1,57 @@
-# Citadel Tide
+<p align="center">
+  <img src="screenshots/banner.svg" alt="Citadel Tide — 3D Island Tower Defense PWA" width="100%" />
+</p>
 
-> A sunlit, zero-paywall 3D Island Tower Defense PWA built with **Three.js**, **Custom GLSL Shaders**, **TypeScript**, and **Web Audio API** — zero external textures, models, or audio assets.
+<p align="center">
+  <a href="https://nityant-singhal.github.io/citadel-tide/"><img src="https://img.shields.io/badge/▶_Play_Live-F59E0B?style=for-the-badge&logoColor=0F172A" alt="Play Live" /></a>
+  <img src="https://img.shields.io/badge/3_Islands_•_Endless-082F49?style=for-the-badge" alt="3 Islands" />
+  <img src="https://img.shields.io/badge/6_Branching_Towers-082F49?style=for-the-badge" alt="6 Branching Towers" />
+  <img src="https://img.shields.io/badge/Three.js_•_GLSL_Ocean-082F49?style=for-the-badge" alt="Three.js GLSL" />
+</p>
 
-**Built by Nityant Singhal — © 2026 Nityant Singhal. All Rights Reserved.**
+<p align="center">
+  A sunlit, zero-paywall <strong>3D Island Tower Defense PWA</strong> built with <strong>Three.js, custom GLSL ocean &amp; sky shaders, TypeScript, and Web Audio API</strong> — zero external textures, models, or audio assets.
+</p>
 
-## Features
+---
 
-- **Custom GLSL Ocean & Sky Shaders**: Multi-wave vertex displacement, sparkling specular sun glints, depth-based turquoise→cerulean water gradient, analytic animated shoreline foam hugging every island lobe, and a dynamic sky dome that shifts from crisp midday → golden hour → twilight storm on boss waves.
-- **3 Handcrafted Island Maps** (with 3-star mastery & Endless mode):
-  1. **Harbor Arch** — Sunlit S-curve limestone bay (10 build pads, 15 waves + Endless)
-  2. **Twin Bridges** — Dual-front converging sea fortress (12 build pads, 18 waves + Endless)
-  3. **Caldera Spiral** — Golden sunset volcanic ring citadel (12 build pads, 20 waves + Endless)
-- **6 Distinct Upgradeable 3D Towers** (Tier 1 → Tier 2 → **branching Tier 3-A or Tier 3-B**, 75% sell refund, `First / Last / Strong / Close` targeting):
-  - **Ballista Spire** (`Z`): Rapid bolts → *Sniper Rail* / *Volley Nest*
-  - **Mortar Keep** (`X`): Lobbed splash shells → *Cluster Bomb* / *Siege Igniter*
-  - **Frost Obelisk** (`C`): Slowing cryo pulses → *Permafrost* / *Shatter Lance*
-  - **Arc Tesla** (`V`): Chain lightning arcs → *Tempest Coil* / *Overload Spire*
-  - **Sun Prism** (`B`): Ramping solar beam → *Twin Helios* / *Solar Flare*
-  - **War Beacon** (`N`): Buff aura & wave gold → *Command Citadel* / *Royal Mint*
-- **9 Enemy Types + 3 Armored Bosses**: Scout Raider, Swift Corsair, Iron Shielder, Wave Runner, Frost Brute (frost immune), Healer Banner, Swarm Sapper (splits on death), Sky Skiff (flying), Siege Golem, plus **Dreadnought Ram**, **Storm Leviathan**, and **Titan Galleon**.
-- **2 Active Hero Spells**:
-  - **Meteor Volley** (`1`): Calls 5 blazing meteors on the target zone with shockwaves & embers.
-  - **Aegis Freeze** (`2`): Global blizzard freezing every enemy for 3.5s + light chill damage.
-- **Synthesized Web Audio API**: Crisp ballista twangs, mortar booms, cryo chimes, lightning crackles, war horns, coin clinks, victory fanfare, and gentle ocean-breeze ambience.
-- **Offline-ready PWA**: Service worker auto-updates, zero external assets, local star/score persistence.
+## Gallery
+
+<p align="center">
+  <img src="screenshots/citadel-home.png" alt="Citadel Tide — 3D Island Selector Title Screen" width="96%" />
+  <br/><sub><strong>Island Selector</strong> · Harbor Arch, Twin Bridges &amp; Caldera Spiral over GLSL ocean water</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="screenshots/citadel-harbor.png" alt="Citadel Tide — Harbor Arch Active Gameplay" width="100%" />
+      <br/><sub><strong>Harbor Arch</strong> · Frost Obelisk inspector, Sun Prism &amp; spell bar</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="screenshots/citadel-caldera.png" alt="Citadel Tide — Caldera Spiral Golden Sunset Island" width="100%" />
+      <br/><sub><strong>Caldera Spiral</strong> · Golden-sunset volcanic ring citadel &amp; GLSL ocean</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Highlights
+
+- **Custom GLSL Ocean &amp; Sky** — Multi-wave vertex displacement, sparkling specular sun glints, animated shoreline foam, and dynamic midday → golden hour → twilight storm skies on boss waves.
+- **3 Handcrafted Islands** *(3-star mastery + Endless)* — **Harbor Arch** (15 waves), **Twin Bridges** (18 waves, dual-front), and **Caldera Spiral** (20 waves, volcanic sunset).
+- **6 Branching Tier-3 Towers** — *Ballista Spire* (`Z`), *Mortar Keep* (`X`), *Frost Obelisk* (`C`), *Arc Tesla* (`V`), *Sun Prism* (`B`), and *War Beacon* (`N`) with `First / Last / Strong / Close` targeting and 75% refund.
+- **9 Enemies, 3 Bosses &amp; 2 Hero Spells** — *Dreadnought Ram*, *Storm Leviathan*, and *Titan Galleon*, plus **Meteor Volley** (`1`) and **Aegis Freeze** (`2`).
+- **Offline-Ready PWA &amp; Web Audio** — Synthesized SFX, ocean-breeze ambience, service worker auto-updates, and local star/score persistence.
+
+---
 
 ## Controls
 
 - **Left-click**: Select build pad / inspect tower / target Meteor Volley
-- **Left-drag / `WASD` / Arrows**: Pan camera
-- **Right-drag / Middle-drag / `Q` `E`**: Rotate & tilt camera
-- **Scroll / Pinch**: Zoom camera (`R` resets view)
-- **Hotkeys**: `Z X C V B N` build towers · `1` `2` cast spells · `T` cycle targeting · `U` upgrade T1→T2 · `Delete` sell · `Space` early wave call / resume · `Tab` speed (`1x/2x/3x`) · `P` pause · `M` mute
-
-## Architecture
-
-- `src/sim/` — 100% pure, DOM-free fixed-timestep (`1/60` Hz) simulation engine, seeded Mulberry32 PRNG, catalog & wave generator
-- `src/render/` — Custom GLSL water/sky/beam shaders, procedural canvas PBR textures, stylized low-poly 3D mesh builders, Three.js scene controller & pooled VFX
-- `src/audio/` — Synthesized Web Audio SFX & ocean breeze ambience
-- `src/ui/` — Frosted-glass Mediterranean HUD, custom inline SVG icons, safe `localStorage` persistence
-- `tests/` — Deterministic Vitest simulation suite & production bundle verifier
-
-## Development & Verification
+- **Drag / `WASD` / Arrows**: Pan camera · **Right-drag / `Q` `E`**: Rotate · **Scroll / `R`**: Zoom / Reset
+- **Hotkeys**: `Z X C V B N` build · `1` `2` spells · `T` target · `U` upgrade · `Delete` sell · `Space` early wave · `Tab` speed (`1x/2x/3x`) · `P` pause · `M` mute
 
 ```bash
 npm install
@@ -49,3 +59,5 @@ npm test
 npm run build
 npm run verify
 ```
+
+<p align="center"><sub>Built by <strong>Nityant Singhal</strong> — © 2026 All Rights Reserved.</sub></p>
